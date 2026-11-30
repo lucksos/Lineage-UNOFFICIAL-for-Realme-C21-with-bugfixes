@@ -1,0 +1,6 @@
+id=lineage_services_sepolicy
+name=Lineage services SELinux fix
+version=1.0
+versionCode=1
+author=local
+description=Lets system_server register the Lineage system services (profile, trust, etc.) that this GSI build ships without SELinux policy for.

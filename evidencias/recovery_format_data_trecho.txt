@@ -1,0 +1,77 @@
+﻿# Trecho de /cache/recovery/last_log.2 (2026-11-29): o 'Format data with backup' do recovery da Realme.
+# Mostra o backup de /data/app, o mke2fs e a restauracao na particao recem-formatada.
+
+[vendor/oplus/bootable/recovery/oppo/src/main/wipe_ui.c]format_item_show:539::start format.....
+[vendor/oplus/bootable/recovery/oppo/src/main/wipe_ui.c]oppo_wipe_items:315::Format data with backup
+start .....title(<~format.data.name>)
+W:Format the data partition with backup...
+[vendor/oplus/bootable/recovery/oppo/src/main/wipe_ui.c]oppo_wipe_items:321::ota_downgrade = 0
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]backup2memory:574::format: Start backup to tmpfs... 
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]__backup_app:508::format: oppo project is 
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]_is_persistapp:267::format: open /data/engineermode/persistpath_common_common_common.txt error 2
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]_is_persistapp:267::format: open /data/engineermode/persistpath__common_common.txt error 2
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]_is_persistapp:267::format: open /data/engineermode/persistname_common_common_common.txt error 2
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]_is_persistapp:267::format: open /data/engineermode/persistname__common_common.txt error 2
+exec cmd [rm -rf /data/app/~~hzysUL4QcMvUVTn4UezB-A==]
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]_is_persistapp:267::format: open /data/engineermode/persistpath_common_common_common.txt error 2
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]_is_persistapp:267::format: open /data/engineermode/persistpath__common_common.txt error 2
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]_is_persistapp:267::format: open /data/engineermode/persistname_common_common_common.txt error 2
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]_is_persistapp:267::format: open /data/engineermode/persistname__common_common.txt error 2
+exec cmd [rm -rf /data/app/~~i0jfqRZ-C59ATQac_7TGig==]
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]_is_persistapp:267::format: open /data/engineermode/persistpath_common_common_common.txt error 2
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]_is_persistapp:267::format: open /data/engineermode/persistpath__common_common.txt error 2
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]_is_persistapp:267::format: open /data/engineermode/persistname_common_common_common.txt error 2
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]_is_persistapp:267::format: open /data/engineermode/persistname__common_common.txt error 2
+exec cmd [rm -rf /data/app/~~tAX1lFTZbK6HaDdBL8iDZQ==]
+exec cmd [cp /data/system/packages.xml /data/app/]
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]check_size:438::format: /data/app size 629998, /tmp avial 3276271616
+exec cmd [cd /data; tar -cf app.tar app]
+exec cmd [mkdir -p /tmp/format_backup; chmod 771 /tmp/format_backup; chown 1000:1000 /tmp/format_backup]
+exec cmd [cd /data; mv app.tar /tmp/format_backup/]
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]backup2volume:635::format: Start backup to volume with cache 1 ... 
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]check_size:438::format: /data/engineermode size 0, /cache avial 415801344
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]__backup2volume:619::backup to cache /cache/format_backup/engineermode.tar
+exec cmd [mkdir -p /cache/format_backup; chmod 771 /cache/format_backup; chown 1000:1000 /cache/format_backup]
+exec cmd [cd /data; tar -cf engineermode.tar engineermode; mv engineermode.tar /cache/format_backup/]
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]check_size:438::format: /data/etc/appchannel size 50, /cache avial 415789056
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]__backup2volume:619::backup to cache /cache/format_backup/appchannel.tar
+exec cmd [cd /data/etc; tar -cf appchannel.tar appchannel; mv appchannel.tar /cache/format_backup/]
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]check_size:438::format: /data/theme_bak size 0, /cache avial 415784960
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]__backup2volume:619::backup to cache /cache/format_backup/theme_bak.tar
+exec cmd [cd /data; tar -cf theme_bak.tar theme_bak; mv theme_bak.tar /cache/format_backup/]
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]check_size:438::format: /data/.layout_version size 2, /cache avial 415780864
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]__backup2volume:619::backup to cache /cache/format_backup/.layout_version.tar
+exec cmd [cd /data; tar -cf .layout_version.tar .layout_version; mv .layout_version.tar /cache/format_backup/]
+E:format_volume failed to unmount "/data", try again.
+exec cmd [fuser -m /data | xargs ps | head -n 3]
+mke2fs 1.45.4 (23-Sep-2019)
+Superblock backups stored on blocks: 
+Writing superblocks and filesystem accounting information:   0/396       done
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]restore2data:713::format: restore resource to data with cache 1... 
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]__restore2data:675::restore from memory /tmp/format_backup/app.tar
+exec cmd [mv /tmp/format_backup/app.tar /data/]
+exec cmd [cd /data; rm -rf app; tar -xf app.tar; rm -rf app.tar]
+exec cmd [cd /data/app; chmod 660 packages.xml; chown 1000:1000 packages.xml]
+exec cmd [mkdir -p /data/format_unclear; chmod 771 /data/format_unclear; chown 1000:1000 /data/format_unclear]
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]__restore2data:688::restore from cache /cache/format_backup/engineermode.tar
+exec cmd [mv /cache/format_backup/engineermode.tar /data/]
+exec cmd [cd /data; rm -rf engineermode; tar -xf engineermode.tar; rm -rf engineermode.tar]
+exec cmd [mkdir -p /data/etc; chmod 771 /data/etc; chown 1000:1000 /data/etc]
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]__restore2data:688::restore from cache /cache/format_backup/appchannel.tar
+exec cmd [mv /cache/format_backup/appchannel.tar /data/etc/]
+exec cmd [cd /data/etc; rm -rf appchannel; tar -xf appchannel.tar; rm -rf appchannel.tar]
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]__restore2data:688::restore from cache /cache/format_backup/theme_bak.tar
+exec cmd [mv /cache/format_backup/theme_bak.tar /data/]
+exec cmd [cd /data; rm -rf theme_bak; tar -xf theme_bak.tar; rm -rf theme_bak.tar]
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]__restore2data:688::restore from cache /cache/format_backup/.layout_version.tar
+exec cmd [mv /cache/format_backup/.layout_version.tar /data/]
+exec cmd [cd /data; rm -rf .layout_version; tar -xf .layout_version.tar; rm -rf .layout_version.tar]
+Formatting /cache...
+mke2fs 1.45.4 (23-Sep-2019)
+Superblock backups stored on blocks: 
+Writing superblocks and filesystem accounting information: 0/4   done
+[intent_wipe] wipe (/cache), result=0
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]format_opporeserve2_ssv:753::format: /mnt/vendor/opporeserve/system/ssv
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]format_ssv_file:745::formating: /opporeserve/system/ssv ...
+exec cmd [rm -rf /opporeserve/system/ssv;]
+[vendor/oplus/bootable/recovery/oppo/src/format/format.cpp]format_opporeserve2_ssv:763::format: mount /mnt/vendor/opporeserve error

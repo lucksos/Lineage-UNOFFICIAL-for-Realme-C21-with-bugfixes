@@ -1,0 +1,8 @@
+﻿# Trecho do logcat ao apagar a tela com PIN na build de 2020 (Igor@4PDA): o bloqueio aborta no SystemUI.
+
+D KeyguardViewMediator: onStartedGoingToSleep(2)
+W Binder  : Caught a RuntimeException from the binder stub implementation.
+W Binder  : java.lang.NullPointerException: Attempt to invoke interface method 'lineageos.app.Profile lineageos.app.IProfileManager.getActiveProfile()' on a null object reference
+W Binder  : 	at lineageos.app.ProfileManager.getActiveProfile(ProfileManager.java:301)
+W Binder  : 	at com.android.systemui.keyguard.KeyguardViewMediator.isKeyguardDisabled(KeyguardViewMediator.java:1377)
+W Binder  : 	at com.android.systemui.keyguard.KeyguardViewMediator.onStartedGoingToSleep(KeyguardViewMediator.java:924)

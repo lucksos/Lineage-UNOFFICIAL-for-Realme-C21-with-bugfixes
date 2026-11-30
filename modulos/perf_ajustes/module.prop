@@ -1,0 +1,6 @@
+id=perf_ajustes
+name=Ajustes de desempenho medidos
+version=1.0
+versionCode=1
+author=local
+description=Faz apps novos e atualizados serem compilados por completo na instalacao (pm.dexopt.install=speed). Medido no iFood: abertura a frio 6,0 s para 4,5 s.

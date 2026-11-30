@@ -1,0 +1,10 @@
+# Arquivos do sistema e de editores
+Thumbs.db
+desktop.ini
+*.bak
+*.tmp
+
+# Nunca versionar: imagens de sistema, firmware e APKs (o guia traz links e checksums)
+*.img
+*.img.xz
+*.apk

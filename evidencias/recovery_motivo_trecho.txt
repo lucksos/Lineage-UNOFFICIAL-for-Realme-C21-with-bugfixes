@@ -1,0 +1,13 @@
+﻿# Trecho de /cache/recovery/last_log (2026-11-29): por que o Android pediu o recovery.
+# Arquivo completo fora do repositorio por conter identificadores do aparelho.
+
+Boot command: boot-recovery.
+recovery: unrecognized option `--prompt_and_wipe_data'
+recovery: unrecognized option `--reason=set_policy_failed:/data/app'
+Boot command: boot-recovery
+write --prompt_and_wipe_data to cache command
+write --reason=set_policy_failed:/data/app to cache command
+--prompt_and_wipe_data
+--reason=set_policy_failed:/data/app
+recovery: unrecognized option `--prompt_and_wipe_data'
+reason is [set_policy_failed:/data/app]

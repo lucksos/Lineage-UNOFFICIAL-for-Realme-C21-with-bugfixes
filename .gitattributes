@@ -1,0 +1,9 @@
+# Roteiros que rodam no Android precisam de fim de linha LF; CRLF quebra o shell do aparelho.
+*.sh text eol=lf
+*.prop text eol=lf
+*.rule text eol=lf
+update-binary text eol=lf
+updater-script text eol=lf
+
+*.zip binary
+*.png binary

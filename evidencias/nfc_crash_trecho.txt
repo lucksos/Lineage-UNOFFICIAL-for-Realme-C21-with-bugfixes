@@ -1,0 +1,6 @@
+﻿# Trecho do logcat no primeiro boot da build do AndyYan (2026-11-29): crash do app de NFC.
+
+F DEBUG   :       #22 pc 000000000018b7dc  /system/app/NfcNci/NfcNci.apk (offset 0x1000) (com.android.nfc.dhimpl.NativeNfcManager.<clinit>+4)
+F DEBUG   : Abort message: 'Check failed: config_path != "" '
+F DEBUG   :       #04 pc 00000000000be6d4  /system/lib64/libnfc-nci.so (NfcConfig::loadConfig()+1160) (BuildId: 4f21ef1baa37c387c85e905fc82c1ba5)
+F DEBUG   :       #22 pc 000000000018b7dc  /system/app/NfcNci/NfcNci.apk (offset 0x1000) (com.android.nfc.dhimpl.NativeNfcManager.<clinit>+4)

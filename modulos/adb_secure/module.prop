@@ -1,0 +1,6 @@
+id=adb_secure
+name=Require adb key authorization
+version=1.0
+versionCode=1
+author=local
+description=Sets ro.adb.secure=1 so adb asks for RSA key authorization on userdebug GSI builds that ship with it disabled.
