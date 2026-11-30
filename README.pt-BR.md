@@ -37,6 +37,7 @@ foi testado ou não pôde ser confirmado, o texto diz.
 | Câmera (foto e vídeo), GPS, sensores | Funciona |
 | NFC | Funciona com o módulo `oplus_nfc_config` |
 | Fone de ouvido com fio | Funciona com a detecção alternativa ligada |
+| Brilho da tela (legível sob o sol, extra escuro à noite) | Funciona com a opção de escala da luz de fundo e o módulo `brilho_minimo_extra` |
 | Criptografia dos dados (FBE) | Ativa |
 | WhatsApp sem serviços do Google, com restauração do backup local | Funciona |
 | Carteira (Mercado Pago) como pagamento padrão por NFC | Login e configuração funcionam; transação real numa maquininha não foi testada |
@@ -227,6 +228,40 @@ Outros cuidados de segurança:
 - Com `adb root` ativo, o `adbd` escuta na porta TCP 5037 em todas as interfaces; some com
   `adb unroot`.
 - Desligue a depuração USB quando não estiver usando.
+
+### Problema 5: tela escura demais, ilegível sob o sol
+
+**Sintoma:** no brilho máximo, a tela fica bem mais escura do que no sistema original e
+ilegível ao ar livre.
+
+**Causa:** a luz de fundo deste painel aceita valores de 0 a 4095
+(`/sys/class/leds/lcd-backlight/max_brightness`), mas a GSI grava nela o brilho do Android
+(0 a 255) sem converter. Com a barra no máximo, a luz de fundo recebia 255, cerca de 6% da faixa.
+
+**Correção:** ligar a opção de escala da luz de fundo do phh, que converte o valor do Android
+para a faixa inteira do painel. O script `scripts/brilho_escala_cheia.sh` grava a opção nas
+preferências do app Phh Treble Settings e define `persist.sys.phh.backlight.scale=1`. Aqui o
+efeito foi imediato; reinicie mesmo assim para fixar.
+
+Conferir (como root): com a barra no máximo,
+`cat /sys/class/leds/lcd-backlight/brightness` deve mostrar `4095`.
+
+#### Brilho extra escuro (abaixo do mínimo da barra)
+
+Com a escala cheia, o mínimo da barra vira 16 de 4095, que ainda pode ser claro demais no
+escuro. O Android 11 não tem o "brilho extra escuro" nativo (ele veio no Android 12), então o
+módulo `brilho_minimo_extra` acrescenta: quando o sistema grava na luz de fundo o menor valor
+da barra, o módulo troca por 4. Subiu a barra, os valores do próprio sistema voltam a valer.
+Nada é desenhado por cima da tela, então apps que bloqueiam sobreposição não são afetados.
+
+- Exige a opção de escala da luz de fundo acima.
+- Reage às gravações do sistema (`inotifyd` do busybox), sem laço de consulta. No `ps` aparece
+  como `busybox`.
+- Para mudar o nível, edite `EXTRA=4` no `service.sh` e reinstale. Testamos 8 e 4; o 4 ficou
+  legível no escuro e sem cintilação neste painel. Valores muito baixos podem cintilar em
+  alguns LCDs.
+- Conferir (como root): barra no meio dá um valor intermediário (1927 aqui); barra no mínimo
+  dá `4`.
 
 ### Regra geral: opções do Phh Treble Settings
 

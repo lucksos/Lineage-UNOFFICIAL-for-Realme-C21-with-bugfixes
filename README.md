@@ -32,6 +32,7 @@ not tested or could not be confirmed, the text says so.
 | Camera (photo and video), GPS, sensors | Works |
 | NFC | Works with the `oplus_nfc_config` module |
 | Wired headset | Works with alternate detection enabled |
+| Screen brightness (readable in sunlight, extra dim at night) | Works with the backlight scale option and the `brilho_minimo_extra` module |
 | Data encryption (FBE) | Active |
 | WhatsApp without Google services, restoring the local backup | Works |
 | Wallet (Mercado Pago) as default NFC payment app | Login and setup work; a real tap at a terminal was not tested |
@@ -221,11 +222,45 @@ Other security notes:
   `adb unroot`.
 - Turn USB debugging off when not in use.
 
+### Problem 5: screen too dark, unreadable in sunlight
+
+**Symptom:** at maximum brightness the screen is much dimmer than on the stock system and
+unreadable outdoors.
+
+**Cause:** this panel's backlight takes values from 0 to 4095
+(`/sys/class/leds/lcd-backlight/max_brightness`), but the GSI writes Android's brightness
+(0-255) to it unchanged. With the slider at maximum the backlight received 255, about 6% of
+its range.
+
+**Fix:** enable phh's backlight scale option, which converts Android's value to the panel's
+full range. The `scripts/brilho_escala_cheia.sh` script writes the option into the Phh Treble
+Settings app preferences and sets `persist.sys.phh.backlight.scale=1`. It took effect
+immediately here; reboot anyway so it sticks.
+
+Check (as root): with the slider at maximum,
+`cat /sys/class/leds/lcd-backlight/brightness` should show `4095`.
+
+#### Extra dim (below the slider's minimum)
+
+With the full scale, the slider's minimum maps to 16 out of 4095, which can still be too bright
+in the dark. Android 11 has no native "extra dim" (it arrived in Android 12), so the
+`brilho_minimo_extra` module adds one: when the system writes the slider's lowest value to the
+backlight, the module replaces it with 4. Move the slider up and the system's own values apply
+again. Nothing is drawn over the screen, so apps that block overlays are not affected.
+
+- Requires the backlight scale option above.
+- It reacts to the system's writes (busybox `inotifyd`), with no polling loop. In `ps` it shows
+  up as `busybox`.
+- To change the level, edit `EXTRA=4` in `service.sh` and reinstall. We tried 8 and 4; 4 was
+  readable in the dark with no flicker on this panel. Very low values can flicker on some LCDs.
+- Check (as root): slider in the middle gives a mid value (1927 here); slider at minimum gives `4`.
+
 ### General rule: Phh Treble Settings options
 
 The Phh Treble Settings app re-applies its own preferences at every boot. Setting only the
 system property (`setprop persist.sys.phh...`) works immediately and is lost on reboot. Change
 it through the app screen or its preferences, as the scripts here do.
+
 ## Performance
 
 What we measured, in portrait, with repeatable scripts (`medicao/`):
