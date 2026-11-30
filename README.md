@@ -1,150 +1,145 @@
-# LineageOS 18.1 (GSI) no Realme C21: notas e correções
+﻿*English | [Portugues](README.pt-BR.md)*
 
-Notas de quem instalou uma GSI do LineageOS 18.1 (Android 11) no **Realme C21 (RMX3201,
-MediaTek MT6765 / Helio G35)** e precisou corrigir alguns recursos que não funcionavam de
-imediato: boot que voltava ao recovery depois de formatar, NFC, fone de ouvido com fio e a
-autenticação do adb.
+# LineageOS 18.1 (GSI) on the Realme C21: notes and fixes
 
-O valor principal deste repositório está nas **correções** (os módulos do Magisk e os scripts
-em `modulos/` e `scripts/`) e no diagnóstico de cada problema. A parte de instalação da ROM
-está resumida e aponta para as ferramentas oficiais.
+Notes from installing a LineageOS 18.1 GSI (Android 11) on the **Realme C21 (RMX3201,
+MediaTek MT6765 / Helio G35)** and fixing the features that did not work out of the box: a
+boot loop into recovery after formatting, NFC, wired-headset detection and adb authentication.
 
-*English: notes (in Portuguese) and Magisk modules to fix NFC, wired-headset detection,
-post-wipe boot loops and unauthenticated adb on a Realme C21 running AndyYan's LineageOS 18.1
-GSI.*
+The main value of this repository is in the **fixes** (the Magisk modules and scripts under
+`modulos/` and `scripts/`) and in the diagnosis of each problem. The ROM-installation part is
+kept short and points to the official tools.
 
-Tudo foi feito em um único aparelho, em novembro de 2026, num PC com Windows. Onde algo não
-foi testado ou não pôde ser confirmado, o texto diz.
+Everything was done on a single device, in November 2026, on a Windows PC. Where something was
+not tested or could not be confirmed, the text says so.
 
-## Avisos
+## Warnings
 
-- Trocar o sistema de um aparelho exige desbloquear o bootloader, o que **apaga todos os
-  dados** e anula a garantia. Faça backup antes e por sua conta e risco.
-- Este guia parte de um aparelho cujo bootloader o dono já desbloqueou. A mecânica do
-  desbloqueio em si não é o tema aqui; use a documentação do mtkclient para isso.
-- Com bootloader desbloqueado e root, apps de banco e carteiras podem se recusar a funcionar,
-  e a Carteira do Google não deve funcionar.
-- Faça os backups de partições **antes** de alterar qualquer coisa. São o caminho de volta.
+- Replacing a device''s system requires unlocking the bootloader, which **erases all data** and
+  voids the warranty. Back up first, at your own risk.
+- This guide assumes a device whose owner has already unlocked the bootloader. The unlock
+  mechanics are not the topic here; use the mtkclient documentation for that.
+- With an unlocked bootloader and root, banking and wallet apps may refuse to run, and Google
+  Wallet is not expected to work.
+- Make the partition backups **before** changing anything. They are the way back.
 
-## O que funciona no final
+## What works in the end
 
-| Item | Situação |
+| Item | Status |
 |---|---|
-| Boot, assistente de configuração, bloqueio com PIN e digital | Funciona |
-| Wi-Fi, Bluetooth, rede móvel (LTE), chamadas (áudio, microfone, viva-voz) | Funciona |
-| Câmera (foto e vídeo), GPS, sensores | Funciona |
-| NFC | Funciona com o módulo `oplus_nfc_config` |
-| Fone de ouvido com fio | Funciona com a detecção alternativa ligada |
-| Criptografia dos dados (FBE) | Ativa |
-| WhatsApp sem serviços do Google, com restauração do backup local | Funciona |
-| Carteira (Mercado Pago) como pagamento padrão por NFC | Login e configuração funcionam; transação real numa maquininha não foi testada |
+| Boot, setup wizard, PIN and fingerprint lock | Works |
+| Wi-Fi, Bluetooth, mobile data (LTE), calls (audio, mic, speakerphone) | Works |
+| Camera (photo and video), GPS, sensors | Works |
+| NFC | Works with the `oplus_nfc_config` module |
+| Wired headset | Works with alternate detection enabled |
+| Data encryption (FBE) | Active |
+| WhatsApp without Google services, restoring the local backup | Works |
+| Wallet (Mercado Pago) as default NFC payment app | Login and setup work; a real tap at a terminal was not tested |
 
-Não testado: SMS, rádio FM, hotspot, espelhamento de tela.
+Not tested: SMS, FM radio, hotspot, screen mirroring.
 
-## Ferramentas e arquivos
+## Tools and files
 
-| Item | Onde |
+| Item | Where |
 |---|---|
-| Python 3 (usamos 3.12) | python.org ou Microsoft Store |
-| mtkclient | <https://github.com/bkerler/mtkclient> (baixe o repositório; **não existe** `pip install mtkclient`) |
+| Python 3 (we used 3.12) | python.org or Microsoft Store |
+| mtkclient | <https://github.com/bkerler/mtkclient> (download the repo; `pip install mtkclient` **does not exist**) |
 | Android platform-tools (`adb`, `fastboot`) | <https://developer.android.com/tools/releases/platform-tools> |
 | 7-Zip | <https://www.7-zip.org> |
-| GSI do LineageOS 18.1 | <https://sourceforge.net/projects/andyyan-gsi/files/lineage-18.x/> |
+| LineageOS 18.1 GSI | <https://sourceforge.net/projects/andyyan-gsi/files/lineage-18.x/> |
 | Magisk (APK) | <https://github.com/topjohnwu/Magisk/releases> |
 
-Sobre a GSI: usamos `lineage-18.1-20240121-UNOFFICIAL-arm64_bvS.img.xz`, a última build da
-série 18.1 do AndyYan (janeiro de 2024). A variante é `arm64` (64 bits), `b` (system-as-root,
-o que este aparelho usa), `v` (sem apps do Google), `S` (com o superusuário do phh); para a
-série 18.1 só existe a variante "S". O projeto não publica checksums; o SHA-256 do `.xz` que
-baixamos foi `EE126763EE3A03518D829C9AE08204A535342C062936B3124BD0E93E623FF941`. Usamos o
-Magisk 31.1.
+About the GSI: we used `lineage-18.1-20240121-UNOFFICIAL-arm64_bvS.img.xz`, AndyYan''s final
+18.1 build (January 2024). The variant is `arm64` (64-bit), `b` (system-as-root, which this
+device uses), `v` (no Google apps), `S` (with phh superuser); for the 18.1 series only the "S"
+variant exists. The project publishes no checksums; the SHA-256 of the `.xz` we downloaded was
+`EE126763EE3A03518D829C9AE08204A535342C062936B3124BD0E93E623FF941`. We used Magisk 31.1.
 
-## Visão geral da instalação
+## Installation overview
 
-O caminho que funcionou, em ordem:
+The path that worked, in order:
 
-1. Preparar o mtkclient e o acesso USB ao modo BROM do chip (abaixo).
-2. Fazer os backups das partições pelo mtkclient em BROM.
-3. Desbloquear o bootloader pelo mtkclient (consulte a documentação do projeto).
-4. Gravar a GSI na partição `system` pelo fastbootd.
-5. Apagar os dados pelo BROM (não pelo recovery — veja o Problema 1).
-6. Instalar o Magisk e aplicar as correções deste repositório.
+1. Set up mtkclient and USB access to the chip''s BROM mode (below).
+2. Back up the partitions with mtkclient in BROM.
+3. Unlock the bootloader with mtkclient (see the project''s documentation).
+4. Flash the GSI to the `system` partition via fastbootd.
+5. Erase data from BROM (not from recovery - see Problem 1).
+6. Install Magisk and apply the fixes in this repository.
 
-### Acesso USB em BROM (Windows)
+### USB access in BROM (Windows)
 
-Foi a parte que mais deu trabalho. A combinação que funcionou:
+This was the hardest part. The combination that worked:
 
-1. Deixe o aparelho com o driver serial original da MediaTek (aparece em "Portas (COM e LPT)").
-2. Instale o **UsbDk** (<https://github.com/daynix/UsbDk/releases>) e reinicie o PC.
-3. Use o mtkclient sem alterar o código.
+1. Keep the device on the original MediaTek serial driver (it shows under "Ports (COM & LPT)").
+2. Install **UsbDk** (<https://github.com/daynix/UsbDk/releases>) and reboot the PC.
+3. Use mtkclient without modifying its code.
 
-O que **não** funciona e custa horas: trocar o driver pelo Zadig (WinUSB ou libusbK) no
-dispositivo BROM. Com WinUSB o mtkclient repete `USB enumeration error: Operation not
-supported`. Se você já trocou, remova o driver do Zadig (`pnputil /enum-devices /connected`
-para achar e `pnputil /remove-device "<ID>"` num terminal de administrador) antes de instalar
-o UsbDk.
+What does **not** work and costs hours: swapping the driver with Zadig (WinUSB or libusbK) on
+the BROM device. With WinUSB, mtkclient keeps repeating `USB enumeration error: Operation not
+supported`. If you already swapped it, remove the Zadig driver (`pnputil /enum-devices
+/connected` to find it and `pnputil /remove-device "<ID>"` in an elevated terminal) before
+installing UsbDk.
 
-Não confirmamos de onde veio o driver serial da MediaTek neste PC, nem se o Winfsp citado na
-documentação do mtkclient é necessário (não o instalamos).
+We did not confirm where this PC''s MediaTek serial driver came from, nor whether the Winfsp
+mentioned in the mtkclient documentation is needed (we did not install it).
 
-### Entrar em BROM
+### Entering BROM
 
-Não há comando de `adb` para o BROM; é pelos botões.
+There is no `adb` command for BROM; it is done with the buttons.
 
-1. **Rode o comando do mtkclient primeiro.** Ele fica esperando o aparelho.
-2. Com o aparelho **desligado**, segure **Volume Up + Volume Down juntos** e conecte o cabo
-   **quase no mesmo instante**. Quanto menor o intervalo entre apertar e conectar, melhor.
-   (Essa dica do intervalo mínimo foi o que tornou a conexão confiável para nós.)
-3. A tela fica preta; isso é o BROM, não é falha.
-4. Quando o terminal detectar o aparelho, pode soltar os botões.
+1. **Run the mtkclient command first.** It waits for the device.
+2. With the device **off**, hold **Volume Up + Volume Down together** and plug in the cable at
+   **nearly the same instant**. The smaller the gap between pressing and plugging, the better.
+   (This minimal-gap tip is what made the connection reliable for us.)
+3. The screen stays black; that is BROM, not a failure.
+4. When the terminal detects the device, you can release the buttons.
 
-Se o PC não pegar o aparelho em poucos segundos, ele segue para o boot normal; desligue e
-tente de novo. `Status error: Wrong magic` com erros em cascata é falha de sincronismo, não
-erro de comando: desligue, desconecte e repita (duas a quatro tentativas é normal).
+If the PC does not grab the device within a few seconds, it continues to a normal boot; power
+off and try again. `Status error: Wrong magic` with cascading errors is a timing failure, not
+a command error: power off, unplug and retry (two to four tries is normal).
 
-### Backups (faça antes de qualquer alteração)
+### Backups (do this before any change)
 
-Pelo mtkclient em BROM, leia e guarde `boot`, `vbmeta`, `recovery` e `super`. O `super` contém
-o sistema inteiro (7.918.845.952 bytes neste aparelho) e leva vários minutos; confira o tamanho
-exato, porque uma leitura interrompida gera um arquivo menor e inútil. Este aparelho usa
-partições dinâmicas: `system`, `vendor`, `product` e `odm` ficam dentro do `super`, então não
-há partição `system` avulsa.
+With mtkclient in BROM, read and keep `boot`, `vbmeta`, `recovery` and `super`. `super` holds
+the whole system (7,918,845,952 bytes on this device) and takes several minutes; check the
+exact size, since an interrupted read produces a smaller, useless file. This device uses
+dynamic partitions: `system`, `vendor`, `product` and `odm` live inside `super`, so there is no
+standalone `system` partition.
 
-### Gravar a GSI e apagar os dados
+### Flashing the GSI and erasing data
 
-O `system` é gravado pelo fastbootd (o fastboot que roda dentro do recovery):
+`system` is flashed via fastbootd (the fastboot that runs inside recovery):
 
 ```
 adb reboot fastboot
-fastboot getvar is-userspace      # deve responder: yes
+fastboot getvar is-userspace      # should answer: yes
 fastboot flash system lineage-18.1-20240121-UNOFFICIAL-arm64_bvS.img
 ```
 
-A partição se redimensiona sozinha; a gravação levou cerca de dois minutos. Depois, apague os
-dados pelo BROM (veja o Problema 1 para o porquê) e ligue o aparelho; o primeiro boot demora
-mais, porque o Android recria o sistema de arquivos.
+The partition resizes itself; the flash took about two minutes. Then erase data from BROM (see
+Problem 1 for why) and power on; the first boot takes longer because Android recreates the
+filesystem.
 
-Observações: a tela pode mostrar `fastboot_unlock_verify fail`; para nós foi só um aviso e o
-fastboot funcionou (às vezes só numa segunda tentativa). Depois de um reboot, o PC costuma só
-voltar a enxergar o aparelho ao desconectar e reconectar o cabo.
-
+Notes: the screen may show `fastboot_unlock_verify fail`; for us it was only a warning and
+fastboot worked (sometimes only on a second try). After a reboot, the PC usually sees the
+device again only after you unplug and replug the cable.
 ## Magisk (root)
 
-1. Instale o APK do Magisk e copie o `boot.img` do backup para o aparelho.
-2. No app: Instalar > Selecionar e corrigir um arquivo > escolha o `boot.img`. O resultado sai
-   na pasta Download como `magisk_patched-*.img`.
-3. Copie esse arquivo para o PC e grave-o na partição `boot` pelo BROM.
-4. Para o root aparecer ao `adb shell`, o app do Magisk pede confirmação com a credencial da
-   tela de bloqueio; sem PIN configurado, o pedido falha em silêncio.
+1. Install the Magisk APK and copy the backup `boot.img` to the device.
+2. In the app: Install > Select and Patch a File > pick `boot.img`. The result lands in the
+   Download folder as `magisk_patched-*.img`.
+3. Copy that file to the PC and flash it to the `boot` partition via BROM.
+4. For root to reach `adb shell`, the Magisk app prompts for the lock-screen credential;
+   without a PIN set, the prompt fails silently.
 
-**Depois de apagar os dados**, o Magisk continua no `boot`, mas não carrega módulos até você
-reinstalar o APK, abrir o app e aceitar "Requer configuração adicional". Ele reinicia sozinho.
+**After erasing data**, Magisk stays in `boot` but will not load modules until you reinstall
+the APK, open the app and accept "Requires Additional Setup". It reboots on its own.
 
-## Correções
+## Fixes
 
-Os módulos estão em `modulos/` (zip pronto e fonte). Instale pelo app do Magisk: Módulos >
-Instalar do armazenamento, e reinicie. Os scripts estão em `scripts/` e rodam como root no
-aparelho, por exemplo:
+The modules are under `modulos/` (ready-made zip and source). Install via the Magisk app:
+Modules > Install from storage, then reboot. The scripts are under `scripts/` and run as root
+on the device, for example:
 
 ```
 adb push scripts/fone_deteccao_alternativa.sh /data/local/tmp/
@@ -152,156 +147,156 @@ adb shell su -c "sh /data/local/tmp/fone_deteccao_alternativa.sh"
 adb reboot
 ```
 
-### Problema 1: depois de formatar, só o logo aparece e volta ao recovery
+### Problem 1: after formatting, only the logo shows and it returns to recovery
 
-**Sintoma:** com a GSI gravada, depois de "Format data" no recovery da Realme, o aparelho
-mostra o logo por alguns segundos, sem animação de boot, e volta ao recovery. Acontece com
-qualquer GSI e parece incompatibilidade da ROM, mas não é.
+**Symptom:** with the GSI flashed, after "Format data" in the Realme recovery, the device shows
+the logo for a few seconds, no boot animation, and returns to recovery. It happens with any
+GSI and looks like a ROM incompatibility, but it is not.
 
-**Causa:** o "Format data" do recovery da Realme é um "Format data with backup". Ele guarda
-`/data/app` (com um `packages.xml`) e outras pastas, formata, e **restaura** tudo na partição
-nova. O sistema da Realme espera isso; o Android puro precisa aplicar a criptografia de
-arquivos numa `/data/app` vazia, encontra a pasta ocupada, falha e pede o recovery com
+**Cause:** the Realme recovery''s "Format data" is a "Format data with backup". It saves
+`/data/app` (with a `packages.xml`) and other folders, formats, and **restores** them onto the
+fresh partition. The Realme system expects this; stock Android needs to apply file-based
+encryption to an empty `/data/app`, finds it populated, fails, and asks for recovery with
 `--reason=set_policy_failed:/data/app`.
 
-**Correção:** não use "Wipe data" nem "Format data" do recovery. Apague a partição de dados
-pelo BROM, com o aparelho desligado e em BROM, usando o comando de apagar `userdata` do
-mtkclient. O Android recria o sistema de arquivos no primeiro boot.
+**Fix:** do not use "Wipe data" or "Format data" in recovery. Erase the data partition from
+BROM, with the device off and in BROM, using mtkclient''s erase `userdata` command. Android
+recreates the filesystem on the first boot.
 
-**Evidência:** `evidencias/recovery_motivo_trecho.txt` e `evidencias/recovery_format_data_trecho.txt`.
-Para descobrir o motivo de um boot que cai no recovery, leia a partição `cache` pelo mtkclient,
-abra a imagem com o 7-Zip e procure `reason` em `recovery/last_log`.
+**Evidence:** `evidencias/recovery_motivo_trecho.txt` and `evidencias/recovery_format_data_trecho.txt`.
+To find why a boot falls into recovery, read the `cache` partition with mtkclient, open the
+image with 7-Zip and look for `reason` in `recovery/last_log`.
 
-### Problema 2: NFC esmaecido, não liga
+### Problem 2: NFC greyed out, will not turn on
 
-**Sintoma:** o NFC aparece nas configurações, mas esmaecido. O app `com.android.nfc` fecha em
-loop com `Check failed: config_path != ""`.
+**Symptom:** NFC appears in settings but greyed out. The `com.android.nfc` app crash-loops with
+`Check failed: config_path != ""`.
 
-**Causa:** o driver de NFC da Realme funciona; falta o arquivo de configuração onde o Android
-puro procura. A Realme guarda as configurações por modelo em `/odm/etc/nfc/` e o serviço dela
-copia a certa para `/data/vendor/nfc/libnfc-nci.conf`. O AOSP só procura em `/odm/etc`,
-`/vendor/etc`, `/product/etc` e `/system/etc`.
+**Cause:** the Realme NFC driver works; what is missing is the config file where stock Android
+looks. Realme keeps per-model configs in `/odm/etc/nfc/` and its service copies the right one
+to `/data/vendor/nfc/libnfc-nci.conf`. AOSP only looks in `/odm/etc`, `/vendor/etc`,
+`/product/etc` and `/system/etc`.
 
-**Correção:** o módulo `oplus_nfc_config`. Na instalação ele copia a configuração do próprio
-aparelho para `/system/etc/libnfc-nci.conf`. Nenhum arquivo do fabricante vem no módulo.
+**Fix:** the `oplus_nfc_config` module. On install it copies the device''s own config to
+`/system/etc/libnfc-nci.conf`. No manufacturer file ships inside the module.
 
-- O app de NFC só inicia depois do primeiro desbloqueio da tela após o boot.
-- Conferir: `adb shell dumpsys nfc` deve mostrar `mState=on`.
-- Deve servir para outros OPPO/Realme com a mesma estrutura; só foi testado no C21
-  (projeto `20701`, conforme `getprop ro.boot.prjname`).
+- The NFC app starts only after the first screen unlock following boot.
+- Check: `adb shell dumpsys nfc` should show `mState=on`.
+- It should work on other OPPO/Realme devices with the same layout; only tested on the C21
+  (project `20701`, per `getprop ro.boot.prjname`).
 
-**Evidência:** `evidencias/nfc_crash_trecho.txt`.
+**Evidence:** `evidencias/nfc_crash_trecho.txt`.
 
-### Problema 3: fone de ouvido com fio não é reconhecido
+### Problem 3: wired headset not detected
 
-**Sintoma:** com o fone conectado, o som continua no alto-falante.
+**Symptom:** with the headset plugged in, sound stays on the speaker.
 
-**Causa:** o kernel avisa a conexão por um dispositivo de entrada (`mt63xx-accdet Headset`),
-mas a ROM vem configurada para esperar o aviso pelo método antigo, que não existe neste kernel
-(`config_useDevInputEventForAudioJack` em `false`).
+**Cause:** the kernel reports the jack through an input device (`mt63xx-accdet Headset`), but the
+ROM is configured to expect it through the old method, which does not exist on this kernel
+(`config_useDevInputEventForAudioJack` is `false`).
 
-**Correção:** ligar a detecção alternativa de fone do phh, que ativa um overlay já incluído na
-ROM. O script `scripts/fone_deteccao_alternativa.sh` grava a opção nas preferências do app Phh
-Treble Settings e define `persist.sys.overlay.devinputjack=true`. Reinicie depois. A mesma
-opção existe na tela do Phh Treble Settings.
+**Fix:** enable phh''s alternate headset detection, which activates an overlay already included
+in the ROM. The `scripts/fone_deteccao_alternativa.sh` script writes the option into the Phh
+Treble Settings app preferences and sets `persist.sys.overlay.devinputjack=true`. Reboot
+afterward. The same option exists in the Phh Treble Settings screen.
 
-Conferir: `adb shell cmd overlay lookup android android:bool/config_useDevInputEventForAudioJack`
-deve responder `true`.
+Check: `adb shell cmd overlay lookup android android:bool/config_useDevInputEventForAudioJack`
+should answer `true`.
 
-### Problema 4: o adb não pede autorização
+### Problem 4: adb does not ask for authorization
 
-**Sintoma:** a build vem com `ro.adb.secure=0`. Qualquer PC conectado por cabo usa o `adb` sem
-o aparelho perguntar nada. Com root liberado para o "Shell" no Magisk, ou com a "Depuração com
-root" ligada, isso significa root para qualquer PC.
+**Symptom:** the build ships with `ro.adb.secure=0`. Any PC connected by cable uses `adb`
+without the device asking anything. With root granted to "Shell" in Magisk, or with "Rooted
+debugging" on, that means root for any PC.
 
-**Correção:** o módulo `adb_secure`, que define `ro.adb.secure=1` no boot. Na conexão seguinte
-o aparelho mostra "Permitir depuração USB?".
+**Fix:** the `adb_secure` module, which sets `ro.adb.secure=1` at boot. On the next connection
+the device shows "Allow USB debugging?".
 
-Outros cuidados de segurança:
+Other security notes:
 
-- **Não ligue o "Remote debugging" do Phh Treble Settings.** Ele põe o `adb` na porta 5555 da
-  rede e abre um túnel SSH reverso para um servidor externo. Se ligou sem querer,
-  `scripts/desligar_acesso_remoto_phh.sh` desfaz.
-- Com `adb root` ativo, o `adbd` escuta na porta TCP 5037 em todas as interfaces; some com
+- **Do not enable "Remote debugging" in Phh Treble Settings.** It puts `adb` on network port
+  5555 and opens a reverse SSH tunnel to an external server. If you turned it on by accident,
+  `scripts/desligar_acesso_remoto_phh.sh` undoes it.
+- With `adb root` active, `adbd` listens on TCP port 5037 on all interfaces; it goes away with
   `adb unroot`.
-- Desligue a depuração USB quando não estiver usando.
+- Turn USB debugging off when not in use.
 
-### Regra geral: opções do Phh Treble Settings
+### General rule: Phh Treble Settings options
 
-O app Phh Treble Settings reaplica as próprias preferências a cada boot. Definir só a
-propriedade do sistema (`setprop persist.sys.phh...`) funciona na hora e se perde no reboot.
-Mude pela tela do app ou pelas preferências dele, como os scripts daqui fazem.
+The Phh Treble Settings app re-applies its own preferences at every boot. Setting only the
+system property (`setprop persist.sys.phh...`) works immediately and is lost on reboot. Change
+it through the app screen or its preferences, as the scripts here do.
+## Performance
 
-## Desempenho
+What we measured, in portrait, with repeatable scripts (`medicao/`):
 
-O que medimos, em pé, com roteiros repetíveis (`medicao/`):
+- **Light apps** (Settings): 99.6% to 99.8% of frames within the 60 fps budget, with CPU and
+  GPU to spare.
+- **Heavy apps** (a food-delivery app with an image-heavy feed): about 40 frames per second,
+  with the fast cores pinned at 2.3 GHz. The bottleneck is the app''s own processing; it is not
+  storage, GPU or governor.
+- **Touch:** the panel reports at 120 Hz but drops samples mid-swipe. With the panel''s game
+  mode on, they fell from 67 to 13 over 16 seconds of scrolling (one capture each).
 
-- **Apps leves** (Configurações): 99,6% a 99,8% dos quadros dentro do prazo de 60 fps, com CPU
-  e GPU sobrando.
-- **Apps pesados** (um app de entregas com feed cheio de imagens): cerca de 40 quadros por
-  segundo, com os núcleos rápidos cravados em 2,3 GHz. O gargalo é o processamento do próprio
-  app; não é disco, GPU nem governor.
-- **Toque:** o painel reporta a 120 Hz mas perde amostras no meio do arrasto. Com o modo jogo
-  do painel ligado, caíram de 67 para 13 em 16 segundos de rolagem (uma captura de cada).
+What helped and is worth applying:
 
-O que deu resultado e vale aplicar:
-
-| Ajuste | Como | Resultado medido |
+| Tweak | How | Measured result |
 |---|---|---|
-| Modo jogo do toque | `scripts/toque_modo_jogo.sh` | menos amostras de toque perdidas |
-| Compilar os apps instalados | `scripts/compilar_apps.sh` | app pesado abre em 4,5 s em vez de 6,0 s; picos de travada de 85 a 93 ms em vez de 121 a 150 ms |
-| Novas instalações já compiladas | módulo `perf_ajustes_v1.0.zip` | mantém o item acima |
-| Animações em 0,5× | Opções do desenvolvedor | só sensação |
+| Touch game mode | `scripts/toque_modo_jogo.sh` | fewer dropped touch samples |
+| Fully compile installed apps | `scripts/compilar_apps.sh` | heavy app opens in 4.5 s instead of 6.0 s; stutter peaks of 85-93 ms instead of 121-150 ms |
+| New installs compiled upfront | `perf_ajustes_v1.0.zip` module | keeps the item above |
+| Animations at 0.5x | Developer options | feel only |
 
-O que **não** deu ganho mensurável: governor `performance`, piso de carga para o app em
-primeiro plano, piso de frequência da GPU e leitura antecipada do disco maior. A camada de
-energia da MediaTek já leva a CPU ao máximo na abertura de apps.
+What gave **no** measurable gain: the `performance` governor, a foreground-app load floor, a
+GPU frequency floor and a larger disk read-ahead. The MediaTek power layer already drives the
+CPU to maximum on app launch.
 
-**Vulkan na interface não serve neste aparelho.** Com `debug.hwui.renderer=skiavk` os apps
-fecham segundos depois de abrir, com falha em `SkiaVulkanPipeline::draw`. (Isso vale para o
-motor de interface do Android; jogos escolhem OpenGL ou Vulkan por conta própria.)
+**Vulkan for the UI does not work on this device.** With `debug.hwui.renderer=skiavk` apps
+crash seconds after opening, failing in `SkiaVulkanPipeline::draw`. (This is about Android''s UI
+renderer; games choose OpenGL or Vulkan on their own.)
 
-Notas para quem for medir: a tela inicial fica sempre em pé, mas os apps giram — confira a
-orientação dentro do app; não use `monkey` para abrir apps em roteiros, pois ele altera a
-rotação; o piso da GPU em `/sys/kernel/ged/hal/custom_boost_gpu_freq` é um índice (0 = 680 MHz,
+Notes for anyone measuring: the launcher is always portrait but apps rotate - check the
+orientation inside the app; do not use `monkey` to launch apps in scripts, as it changes the
+rotation; the GPU floor in `/sys/kernel/ged/hal/custom_boost_gpu_freq` is an index (0 = 680 MHz,
 1 = 500, 2 = 400).
 
-## Voltar atrás
+## Rolling back
 
-- **Para o sistema original:** em BROM, grave de volta o `super.img` do backup, e o `boot.img`
-  original para tirar o Magisk. Não testamos a restauração completa.
-- **Desfazer um módulo:** desligue no app do Magisk e reinicie. Segurar Volume Down durante o
-  boot inicia o Magisk em modo seguro, com os módulos desligados.
-- **Preso na tela de bloqueio:** `adb shell locksettings clear --old <PIN>` remove a senha.
+- **To the stock system:** in BROM, flash the backup `super.img` back, and the original
+  `boot.img` to remove Magisk. We did not test a full restore.
+- **Undo a module:** disable it in the Magisk app and reboot. Holding Volume Down during boot
+  starts Magisk in safe mode, with modules off.
+- **Stuck on the lock screen:** `adb shell locksettings clear --old <PIN>` removes the password.
 
-## Apêndice: build antiga com a tela de bloqueio quebrada
+## Appendix: older build with the broken lock screen
 
-Antes desta build usamos uma imagem `LineageOS-18.1-arm64-ab-Vanilla` de dezembro de 2020
-(`18.1-20201213-UNOFFICIAL-Version-Igor~s@4PDA`). **Não recomendamos.** Ela declara os recursos
-do Lineage mas foi compilada sem as políticas SELinux dele, e os serviços de sistema do Lineage
-não sobem.
+Before this build we used a `LineageOS-18.1-arm64-ab-Vanilla` image from December 2020
+(`18.1-20201213-UNOFFICIAL-Version-Igor~s@4PDA`). **We do not recommend it.** It declares the
+Lineage features but was built without its SELinux policy, and the Lineage system services do
+not come up.
 
-O efeito mais visível: com PIN, padrão ou senha, a tela de bloqueio funciona só na primeira vez
-após o boot; depois, tela preta sem resposta, relógio "fantasma" sobre os apps, ou o aparelho
-não bloqueia. Toda vez que a tela apaga, o SystemUI consulta o serviço `profile`, que não
-existe, e aborta o bloqueio pela metade (`evidencias/bloqueio_tela_trecho.txt`). O assistente
-de configuração também fecha na tela "Update recovery".
+The most visible effect: with a PIN, pattern or password, the lock screen works only on the
+first unlock after boot; afterward, a black unresponsive screen, a ghost clock over the apps,
+or the device does not lock at all. Every time the screen turns off, SystemUI queries the
+`profile` service, which does not exist, and aborts the lock half-way
+(`evidencias/bloqueio_tela_trecho.txt`). The setup wizard also crashes on the "Update recovery"
+screen.
 
-Se estiver preso nessa imagem, o módulo `lineage_services_sepolicy_v1.0.zip` libera o registro
-dos serviços no boot e resolve o bloqueio; a regra é mais larga que a política oficial do
-Lineage. O caminho certo é trocar de build. Como desconfiar de uma build:
-`adb shell service list | findstr profile` — numa build sã o serviço `profile` aparece.
+If you are stuck on that image, the `lineage_services_sepolicy_v1.0.zip` module allows the
+services to register at boot and fixes the lock; the rule is broader than Lineage''s official
+policy. The right path is to switch builds. How to spot a bad build:
+`adb shell service list | findstr profile` - on a healthy build the `profile` service appears.
 
-## Créditos
+## Credits
 
-- mtkclient, de bkerler: <https://github.com/bkerler/mtkclient>
-- GSIs do LineageOS, de AndyYan: <https://sourceforge.net/projects/andyyan-gsi/>
-- Magisk, de topjohnwu: <https://github.com/topjohnwu/Magisk>
-- Projeto Treble / Phh: <https://github.com/phhusson/treble_experimentations>
+- mtkclient, by bkerler: <https://github.com/bkerler/mtkclient>
+- LineageOS GSIs, by AndyYan: <https://sourceforge.net/projects/andyyan-gsi/>
+- Magisk, by topjohnwu: <https://github.com/topjohnwu/Magisk>
+- Treble project / Phh: <https://github.com/phhusson/treble_experimentations>
 
-Este repositório não é afiliado à Realme, ao LineageOS nem aos projetos acima.
+This repository is not affiliated with Realme, LineageOS or the projects above.
 
-## Licença
+## License
 
-MIT (veja o arquivo `LICENSE`). Os scripts e módulos deste repositório podem ser usados e
-adaptados livremente. As ferramentas de terceiros citadas têm cada uma a sua própria licença.
+MIT (see the `LICENSE` file). The scripts and modules in this repository may be used and
+adapted freely. The third-party tools referenced each have their own license.
