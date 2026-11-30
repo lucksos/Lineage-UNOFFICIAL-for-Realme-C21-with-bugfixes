@@ -36,6 +36,7 @@ not tested or could not be confirmed, the text says so.
 | Data encryption (FBE) | Active |
 | WhatsApp without Google services, restoring the local backup | Works |
 | Wallet (Mercado Pago) as default NFC payment app | Login and setup work; a real tap at a terminal was not tested |
+| Face verification in apps using FaceTec (Mercado Pago) | **Does not work**: "could not see your face", although the front camera works in other apps. It worked on the stock ROM. No fix found |
 
 Not tested: SMS, FM radio, hotspot, screen mirroring.
 
@@ -135,6 +136,11 @@ device again only after you unplug and replug the cable.
 
 **After erasing data**, Magisk stays in `boot` but will not load modules until you reinstall
 the APK, open the app and accept "Requires Additional Setup". It reboots on its own.
+
+**Leave Zygisk off.** None of the fixes here need it. With Zygisk on, some apps with built-in
+anti-tamper protection close themselves right on launch: iFood did, with an obfuscated
+`TerminateException$...` in the log, and opened again as soon as Zygisk was turned off. The
+same apps ran fine with plain Magisk root.
 
 ## Fixes
 
@@ -260,6 +266,25 @@ again. Nothing is drawn over the screen, so apps that block overlays are not aff
 The Phh Treble Settings app re-applies its own preferences at every boot. Setting only the
 system property (`setprop persist.sys.phh...`) works immediately and is lost on reboot. Change
 it through the app screen or its preferences, as the scripts here do.
+
+## Using it without Google services
+
+The `v` variant has no Google apps. What worked for us:
+
+- **Play Store apps:** Aurora Store (from F-Droid) in an anonymous session, no Google account.
+  Mercado Pago and iFood were installed this way.
+- **WhatsApp with your old chats:** install the APK from whatsapp.com **without opening it**,
+  copy your local backup folders (`Databases`, `Backups`, `Media`) to
+  `/sdcard/Android/media/com.whatsapp/WhatsApp/`, then open it, verify the **same number** and
+  allow file access. It offers "Restore" only on this first setup; if you had set a password
+  for encrypted backups, you will need it. For notifications with the screen off, exempt it from
+  battery optimization (`adb shell dumpsys deviceidle whitelist +com.whatsapp`, or in the app's
+  battery settings); with that, messages arrived normally with the phone idle and unplugged.
+- **GPS:** works by satellite (first fix in 11 s and about 2 m accuracy outdoors). Without
+  Google there is no network-based location, so indoors and in apps that only want a rough
+  location it can take longer.
+- **Passkeys:** on Android 11 they depend on Google Play services, so they are not available
+  without GApps. Not tested with GApps.
 
 ## Performance
 

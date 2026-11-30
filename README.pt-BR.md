@@ -41,6 +41,7 @@ foi testado ou não pôde ser confirmado, o texto diz.
 | Criptografia dos dados (FBE) | Ativa |
 | WhatsApp sem serviços do Google, com restauração do backup local | Funciona |
 | Carteira (Mercado Pago) como pagamento padrão por NFC | Login e configuração funcionam; transação real numa maquininha não foi testada |
+| Verificação facial em apps que usam FaceTec (Mercado Pago) | **Não funciona**: "não foi possível ver seu rosto", embora a câmera frontal funcione em outros apps. Funcionava no sistema original. Sem correção encontrada |
 
 Não testado: SMS, rádio FM, hotspot, espelhamento de tela.
 
@@ -142,6 +143,11 @@ voltar a enxergar o aparelho ao desconectar e reconectar o cabo.
 
 **Depois de apagar os dados**, o Magisk continua no `boot`, mas não carrega módulos até você
 reinstalar o APK, abrir o app e aceitar "Requer configuração adicional". Ele reinicia sozinho.
+
+**Deixe o Zygisk desligado.** Nenhuma correção daqui precisa dele. Com o Zygisk ligado, alguns
+apps com proteção antiadulteração embutida se fecham sozinhos logo ao abrir: o iFood fez isso,
+com um `TerminateException$...` de nome embaralhado no log, e voltou a abrir assim que o Zygisk
+foi desligado. Os mesmos apps funcionavam normalmente com o root comum do Magisk.
 
 ## Correções
 
@@ -268,6 +274,26 @@ Nada é desenhado por cima da tela, então apps que bloqueiam sobreposição nã
 O app Phh Treble Settings reaplica as próprias preferências a cada boot. Definir só a
 propriedade do sistema (`setprop persist.sys.phh...`) funciona na hora e se perde no reboot.
 Mude pela tela do app ou pelas preferências dele, como os scripts daqui fazem.
+
+## Uso sem serviços do Google
+
+A variante `v` não traz apps do Google. O que funcionou para nós:
+
+- **Apps da Play Store:** Aurora Store (do F-Droid) em sessão anônima, sem conta Google. O
+  Mercado Pago e o iFood foram instalados assim.
+- **WhatsApp com as conversas antigas:** instale o APK de whatsapp.com **sem abrir**, copie as
+  pastas do seu backup local (`Databases`, `Backups`, `Media`) para
+  `/sdcard/Android/media/com.whatsapp/WhatsApp/`, depois abra, verifique o **mesmo número** e
+  permita o acesso a arquivos. Ele só oferece "Restaurar" nessa primeira configuração; se você
+  tinha senha no backup criptografado, vai precisar dela. Para notificações com a tela apagada,
+  tire-o da otimização de bateria (`adb shell dumpsys deviceidle whitelist +com.whatsapp`, ou
+  nas configurações de bateria do app); assim as mensagens chegaram normalmente com o aparelho
+  parado e fora do cabo.
+- **GPS:** funciona por satélite (primeiro fix em 11 s e cerca de 2 m de precisão ao ar livre).
+  Sem Google não há localização pela rede, então em ambiente fechado e em apps que só querem a
+  posição aproximada pode demorar mais.
+- **Chaves de acesso (passkeys):** no Android 11 dependem do Google Play Services, então não
+  estão disponíveis sem GApps. Não testado com GApps.
 
 ## Desempenho
 
