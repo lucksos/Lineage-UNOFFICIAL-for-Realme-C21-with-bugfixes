@@ -300,3 +300,8 @@ Lineage. O caminho certo é trocar de build. Como desconfiar de uma build:
 - Projeto Treble / Phh: <https://github.com/phhusson/treble_experimentations>
 
 Este repositório não é afiliado à Realme, ao LineageOS nem aos projetos acima.
+
+## Licença
+
+MIT (veja o arquivo `LICENSE`). Os scripts e módulos deste repositório podem ser usados e
+adaptados livremente. As ferramentas de terceiros citadas têm cada uma a sua própria licença.
